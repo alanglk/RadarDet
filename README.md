@@ -63,8 +63,45 @@ Escrita en **Python + NumPy**. Se ha elegido para obtener el producto mínimo vi
 | `tools/graph_*.py` | Figuras de la presentación |
 | `bin/download_data.sh` | Descarga y regenera los datos de ejemplo (en principio no es necesario ejecutarlo, los escenarios están en el repositorio) |
 
-**Pendiente en el código** (diseñado, no implementado): el filtro estático por Doppler y el monitor de
-salud. La columna `status` sale vacía de momento.
+**Pendiente en el código** (diseñado, no implementado): el filtro estático por Doppler y el monitor de salud. La columna `status` sale vacía de momento.
+
+Pseudocódigo:
+```text
+every 128 ms:
+
+   0) Input buffer reading
+      frames ← frame buffer      (all radar frames since the last cycle; the buffer is emptied)
+      odo    ← odometry buffer   (new samples since the last cycle)
+
+   1) Ego position updating
+      ego.update(odo)            integrate v and yaw rate → pose
+      now ← ego pose at the newest frame
+
+   2) Grid decay and shifting
+      grid.decay()               every cell × 0.95
+      grid.follow(now)           move the window to stay ahead of the tram
+
+   for each frame f:
+       p ← ego pose at f.time
+
+       3) Static filter
+          pts ← points of f with Doppler ≈ −p.v · x / r      (static points only)
+
+       4) Points to grid cs transform
+          P ← pts moved from the sensor cs to the odometry cs with pose p
+
+       5) Grid hits update
+          grid.add_hits(P)       +hit_val per hit cell (once per frame), capped at 5
+
+   6) Corridor estimation
+      corridor ← arc of curvature κ = ω / v from the tram
+
+   7) Object detection
+      cells   ← grid cells with value > 2.2 inside the corridor
+      objects ← cells grouped by distance along the corridor (gap > 1 m → new object)
+
+   output: objects (position, size, confidence) + status
+```
 
 
 ## 7. Limitaciones y siguientes pasos
@@ -86,4 +123,5 @@ salud. La columna `status` sale vacía de momento.
 | **Total** | **8,5 meses** | **18,5 PM** | El cliente decide tras cada hito |
 
 > NOTA: Sería necesario realizar certificaciones del sistema. Esto no está contemplado en esta propuesta
+
 

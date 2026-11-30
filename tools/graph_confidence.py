@@ -51,7 +51,7 @@ def main():
     ax.axhline(conf(L_OCC), color=GREEN, lw=0.8, ls=":", zorder=1)
 
     # points: prior, 1-3 hits, cap
-    pts = [(0.0, "start / cleared\nL = 0 → 0.50", (10, -26)),
+    pts = [(0.0, "start / cleared\nL = 0", (10, -26)),
            (HIT, "1 hit\n0.70", (8, -26)),
            (2 * HIT, "2 hits\n0.85", (8, -26)),
            (3 * HIT, "3 hits (same cycle)\n0.93", (8, -30)),

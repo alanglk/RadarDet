@@ -5,6 +5,7 @@ This script takes the src/pipeline.py components and runs them cycle by cycle to
 
 Run it as:
     python3 src/viz.py ego  --data data/scenario1 --out output/viz/ego_scenario1.png
+    python3 src/viz.py transform --data data/scenario1 --t 33 --out output/viz/transform.png
     python3 src/viz.py live --data data/scenario1                      # window, real time
     python3 src/viz.py live --data data/scenario1 --no-real-time       # as fast as it draws
     python3 src/viz.py live --data data/scenario1 --snapshot 20 output/viz/live_t20.png
@@ -402,12 +403,97 @@ def live(scene_dir, real_time=True, snapshot=None, save=None, start=0.0, end=np.
     plt.show()
 
 
+def plot_transform(scene_dir, t_end, window=2.0, out_png=None, max_range=230.0, side=40.0):
+    """Sensor cs vs odometry cs: the radar points of the last `window` seconds before t_end, drawn as the
+    radar sees them (left) and after to_odom() with the ego pose of each frame (right).
+    Static objects draw streaks in the sensor cs (the tram moves) and collapse to one spot in the odometry cs."""
+    truth = P.load_ground_truth(scene_dir)
+    pts_s, pts_o, age, poses = [], [], [], []
+    for c in run(scene_dir):
+        if c.t_cycle > t_end:
+            break
+        for f in c.frames:
+            if f.ts < t_end - window:
+                continue
+            p = c.pipe.ego.pose_at(f.ts)                    # pose of this frame (same call as the pipeline)
+            poses.append((p.x, p.y, p.psi))
+            if len(f.points):
+                X, Y = P.to_odom(p, f.points[:, 0], f.points[:, 1])
+                pts_s.append(f.points[:, :2])
+                pts_o.append(np.c_[X, Y])
+                age.append(np.full(len(f.points), t_end - f.ts))
+    if not pts_s:
+        raise SystemExit(f"no radar points in ({t_end - window:.2f}, {t_end:.2f}] s")
+    S, O, A, poses = np.concatenate(pts_s), np.concatenate(pts_o), np.concatenate(age), np.asarray(poses)
+    keep = np.hypot(S[:, 0], S[:, 1]) <= max_range
+    S, O, A = S[keep], O[keep], A[keep]
+
+    if out_png:
+        matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    _style(plt)
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("age", ["#1E3A8A", "#3B82F6", "#93C5FD", "#E0E7FF"])
+    fig, (axs, axo) = plt.subplots(1, 2, figsize=(13, 5.2))
+    kw = dict(c=A, cmap=cmap, vmin=0, vmax=window, s=4, lw=0)
+
+    # left: sensor cs (x forward, y left), radar at the origin; drawn forward-up, left on the left
+    axs.scatter(S[:, 1], S[:, 0], **kw)
+    axs.plot(0, 0, marker="^", color=INK, ms=9)
+    axs.set_xlim(side, -side)
+    axs.set_xlabel("y_left (m)")
+    axs.set_ylabel("x_fwd (m)")
+    axs.set_title("Sensor cs: as the radar sees them\nstatic objects draw streaks towards the radar",
+                  loc="left", fontsize=9.5)
+    axs.grid(color=GRID, lw=0.6)
+
+    # right: odometry cs, every frame placed with its own pose. Drawn from the tram's latest pose
+    # (to_tram with that one pose) so both panels share axes: streaks on the left, spots on the right.
+    last = P.Pose(t_end, *poses[-1], 0.0, 0.0)
+    xr, yr = P.to_tram(last, O[:, 0], O[:, 1])
+    px, py = P.to_tram(last, poses[:, 0], poses[:, 1])
+    sc = axo.scatter(yr, xr, **kw)
+    axo.plot(py, px, color=INK, lw=2, label="tram path during the window")
+    axo.plot(0, 0, marker="^", color=INK, ms=9)
+    if truth and truth.get("obstacles") and "trajectory" in truth:
+        bx, by, _ = obstacles_at(truth, t_end)              # ground truth seen from the true pose
+        gx, gy, gpsi = gt_pose(truth, t_end)
+        bxt, byt = P.to_tram(P.Pose(t_end, float(gx), float(gy), float(gpsi), 0.0, 0.0), bx, by)
+        for ax in (axs, axo):
+            ax.scatter(byt, bxt, s=110, facecolor="none", edgecolor="#16A34A", lw=1.2, zorder=0,
+                       label="ground-truth obstacle (now)")
+    axo.set_xlim(side, -side)
+    axo.set_ylim(-max(30.0, -px.min() + 5), max_range)
+    axs.set_ylim(axo.get_ylim())                            # same scale in both panels
+    axo.set_xlabel("y_left (m, from the latest pose)")
+    axo.set_ylabel("x_fwd (m, from the latest pose)")
+    axo.set_title("Odometry cs: after to_odom() with each frame's ego pose\n"
+                  "static objects collapse to one spot (drawn from the latest pose)", loc="left", fontsize=9.5)
+    axo.legend(loc="lower right", fontsize=7.5, frameon=True, framealpha=0.85)
+    axo.grid(color=GRID, lw=0.6)
+    cb = fig.colorbar(sc, ax=[axs, axo], fraction=0.025, pad=0.01)
+    cb.set_label("age of the point (s before t)", fontsize=8)
+    fig.suptitle(f"{os.path.basename(os.path.normpath(scene_dir))}: radar points of the last {window:.1f} s "
+                 f"before t = {t_end:.1f} s ({len(S)} points, {len(poses)} frames)", x=0.01, ha="left", fontsize=11)
+
+    if out_png:
+        os.makedirs(os.path.dirname(out_png) or ".", exist_ok=True)
+        fig.savefig(out_png, dpi=200, bbox_inches="tight")
+        print("->", out_png)
+    else:
+        plt.show()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("ego", help="ego pose vs ground-truth pose")
     e.add_argument("--data", required=True, help="scene folder, e.g. data/scenario1")
     e.add_argument("--out", help="PNG path (omit to open a window)")
+    tf = sub.add_parser("transform", help="radar points in the sensor cs vs the odometry cs")
+    tf.add_argument("--data", required=True, help="scene folder, e.g. data/scenario1")
+    tf.add_argument("--t", type=float, required=True, help="end of the time window (s)")
+    tf.add_argument("--window", type=float, default=2.0, help="seconds of radar frames to draw")
+    tf.add_argument("--out", help="PNG path (omit to open a window)")
     lv = sub.add_parser("live", help="live view of the grid while the pipeline runs")
     lv.add_argument("--data", required=True, help="scene folder, e.g. data/scenario1")
     lv.add_argument("--real-time", action=argparse.BooleanOptionalAction, default=True,
@@ -420,6 +506,8 @@ def main():
     args = ap.parse_args()
     if args.cmd == "ego":
         print(plot_ego_vs_gt(args.data, args.out))
+    elif args.cmd == "transform":
+        plot_transform(args.data, args.t, args.window, args.out)
     elif args.cmd == "live":
         snap = (float(args.snapshot[0]), args.snapshot[1]) if args.snapshot else None
         live(args.data, args.real_time, snap, args.save, args.start, args.end, args.ds)
