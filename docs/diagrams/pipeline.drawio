@@ -1,0 +1,207 @@
+<mxfile host="65bd71144e">
+    <diagram id="pipeline" name="pipeline">
+        <mxGraphModel dx="1367" dy="967" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1510" pageHeight="490" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="k_cycle" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=12;fillColor=none;strokeColor=#64748B;fontColor=#64748B;strokeWidth=1.2;dashed=1;align=left;verticalAlign=top;spacing=6;" value="&lt;b&gt;128 ms cycle&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="222" width="826" x="432" y="4" as="geometry"/>
+                </mxCell>
+                <mxCell id="k_health" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=12;fillColor=none;strokeColor=#DB2777;fontColor=#DB2777;strokeWidth=1.2;dashed=1;align=left;verticalAlign=top;spacing=6;" value="&lt;b&gt;Health monitor&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="146" width="920" x="270" y="304" as="geometry"/>
+                </mxCell>
+                <mxCell id="odo" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DBEAFE;strokeColor=#60A5FA;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Odometry&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;v, ω · 100 Hz&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="20" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="odobuf" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#FEF3C7;strokeColor=#F59E0B;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Odometry buffer&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;ring buffer · last 1 s&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="230" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="ego" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Ego-motion&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;pose · v · κ = ω̄ / v&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="440" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="radar" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DBEAFE;strokeColor=#60A5FA;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Radar&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;point cloud · 20 Hz&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="20" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="frbuf" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#FEF3C7;strokeColor=#F59E0B;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Frame buffer&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;frames since last cycle&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="230" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="filt" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Static filter&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;range · height · Doppler&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="440" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="grid" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Occupancy grid&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;log-odds · decay&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="650" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="corr" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Track corridor&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;arc · ±1.75 m&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="860" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="clus" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Clustering&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;8-connected cells&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="1070" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="objs" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#EDE9FE;strokeColor=#8B5CF6;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Objects&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;position · size · confidence&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="200" x="1290" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="frchk" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#FCE7F3;strokeColor=#EC4899;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Frame check&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;frames per cycle&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="380" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="spdchk" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#FCE7F3;strokeColor=#EC4899;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Speed check&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;radar Doppler vs odometry v&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="790" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="state" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#FCE7F3;strokeColor=#EC4899;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Health state&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;OK · DEGRADED · ERROR&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="1000" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="status" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#EDE9FE;strokeColor=#8B5CF6;fontColor=#1F2937;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Status&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;state · declared range&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="200" x="1290" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="195" y="60" as="sourcePoint"/>
+                        <mxPoint x="230" y="60" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="405" y="60" as="sourcePoint"/>
+                        <mxPoint x="440" y="60" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="195" y="180" as="sourcePoint"/>
+                        <mxPoint x="230" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="405" y="180" as="sourcePoint"/>
+                        <mxPoint x="440" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="615" y="180" as="sourcePoint"/>
+                        <mxPoint x="650" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="825" y="180" as="sourcePoint"/>
+                        <mxPoint x="860" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1035" y="180" as="sourcePoint"/>
+                        <mxPoint x="1070" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#1F2937;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1245" y="180" as="sourcePoint"/>
+                        <mxPoint x="1290" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="v">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="527.5" y="90" as="sourcePoint"/>
+                        <mxPoint x="527.5" y="150" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="pose">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="737.5" y="72"/>
+                        </Array>
+                        <mxPoint x="615" y="72" as="sourcePoint"/>
+                        <mxPoint x="737.5" y="150" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="κ">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="947.5" y="44"/>
+                        </Array>
+                        <mxPoint x="615" y="44" as="sourcePoint"/>
+                        <mxPoint x="947.5" y="150" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h1" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="n frames">
+                    <mxGeometry relative="1" x="0.1667" y="-22" as="geometry">
+                        <mxPoint as="offset"/>
+                        <mxPoint x="392" y="210" as="sourcePoint"/>
+                        <mxPoint x="392" y="330" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h2" edge="1" parent="1" source="odobuf" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;jumpStyle=arc;jumpSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" value="samples">
+                    <mxGeometry relative="1" x="0.6536" y="10" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="317.5" y="118"/>
+                            <mxPoint x="420" y="118"/>
+                            <mxPoint x="420" y="290"/>
+                            <mxPoint x="672.5" y="290"/>
+                        </Array>
+                        <mxPoint x="395" y="90" as="sourcePoint"/>
+                        <mxPoint x="672.5" y="330" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h4" edge="1" parent="1" source="frbuf" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;jumpStyle=arc;jumpSize=10;entryX=0.343;entryY=-0.017;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.457;exitY=0.986;exitDx=0;exitDy=0;exitPerimeter=0;" target="spdchk" value="Doppler">
+                    <mxGeometry relative="1" x="0.6697" y="-30" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="310" y="250"/>
+                            <mxPoint x="850" y="250"/>
+                        </Array>
+                        <mxPoint x="290" as="sourcePoint"/>
+                        <mxPoint x="867.5" y="120" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h5" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="360" as="sourcePoint"/>
+                        <mxPoint x="1000" y="360" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h6" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="467.5" y="428"/>
+                            <mxPoint x="1060" y="428"/>
+                        </Array>
+                        <mxPoint x="467.5" y="390" as="sourcePoint"/>
+                        <mxPoint x="1060" y="390" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h7" edge="1" parent="1" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="672.5" y="428"/>
+                            <mxPoint x="1060" y="428"/>
+                        </Array>
+                        <mxPoint x="672.5" y="390" as="sourcePoint"/>
+                        <mxPoint x="1060" y="390" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h8" edge="1" parent="1" source="state" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1175" y="360" as="sourcePoint"/>
+                        <mxPoint x="1290" y="360" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="h9" edge="1" parent="1" source="state" style="html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=11;fontColor=#64748B;labelBackgroundColor=#FFFFFF;strokeColor=#DB2777;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;rounded=0;dashed=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;" value="ERROR → no objects">
+                    <mxGeometry relative="1" x="-0.0105" y="12" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1130" y="262"/>
+                            <mxPoint x="1390" y="262"/>
+                        </Array>
+                        <mxPoint x="1130" y="330" as="sourcePoint"/>
+                        <mxPoint x="1390" y="210" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="odochk" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter;fontSize=13;fillColor=#FCE7F3;strokeColor=#EC4899;fontColor=#1F2937;strokeWidth=1.5;dashed=1;align=center;verticalAlign=middle;spacing=4;" value="&lt;b&gt;Odometry check&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39; color=&#39;#4B5563&#39;&gt;sample rate · timestamps&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="175" x="585" y="330" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

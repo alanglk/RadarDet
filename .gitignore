@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+
+# Archived work
+/archive/
+
+# Raw datasets (download instructions in the README; the export scripts read them)
+data/raw/
+data/man-truckscenes/
+data/*.zip
+data/ts_scene2
+
+# Generated files and editor settings
+/output/
+.vscode/
+tmp/

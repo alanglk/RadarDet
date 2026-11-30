@@ -1,70 +1,89 @@
 # RadarDet
-Radar obstacle detection based on dynamic occupancy grids
+Detección de obstáculos estáticos en la vía de un tranvía con un radar frontal haciendo uso de un grid de ocupación.
 
 
-## Objetivos
+## Setup
 
-El objetivo de la práctica consiste en diseño de un algoritmo basado en grid de
-ocupación dinámico para identificar obstáculos estáticos sobre la vía de un tranvía,
-usando un radar frontal.
+Para reproducir los experimentos y la implementación del pipeline se pueden ejecutar los siguientes programas:
 
-Se quiere trabajar con un radar que entrega, cada 50 ms, una nube de puntos con
-los ecos del radar. El resultado del algoritmo tiene que ser un grid de ocupación
-dinámico con la probabilidad de ocupación de cada una de las celdas, basándose
-exclusivamente en los ecos del radar.
+```bash
+# Create a python environment
+python3 -m venv .venv && source .venv/bin/activate 
 
-En el equipo SAF trabajamos esta línea: percepción confiable, del sensor a la
-decisión.
+# Pipeline execution against dummy data
+python3 src/pipeline.py --data data/scenario1 --out output/scenario1 --no-real-time
 
+# Validation against tests
+python3 validation/validate.py --data data/scenario1 --out output/scenario1
 
-## Requisitos
-1. Detectar los objetos estáticos que tienen una dimensión superior a 0,60 × 0,60 × 0,60 m y están ubicados en la vía a una
-distancia inferior a 220m utilizando un único radar frontal
-2. Analizar los datos que provee el radar, junto con la velocidad y el giro del tranvía.
-3. Entregar los objetos detectados en la vía (posición, tamaño y confianza) en menos de 128 ms.
-4. Pasar a modo degradado o declarar un error ante fallos del sensor
+# Live view
+python3 src/viz.py live --data data/scenario1
+```
 
+## 1. El problema
 
-## Puntos a tratar
-1. Viabilidad: Realizar un plan de viabilidad del uso del radar para detectar obstáculos en la vía: capacidades y limitaciones del sensor para el caso de uso planteado por el cliente.
-2. Diseño: Realizar el diseño del sistema (hardware/software), e integrar un diagrama pipeline de un ciclo, desde la entrada del radar hasta la lista de objetos, y gestión de los fallos del sensor.
-3. Implementación: Implementar el (pseudo) código de un componente del sistema: por ejemplo, la actualización de la probabilidad ocupación de una celda del grid. Justificar la elección del lenguaje de programación seleccionado.
-4. Oferta. Plantear como se le ofertaría al cliente la ejecución de este proyecto: redactar el borrador de una oferta con el alcance, plazo, presupuesto.
+| Req. | Enunciado |
+|---|---|
+| R1 | Detectar objetos estáticos de más de 0,6 × 0,6 × 0,6 m en la vía, a menos de 220 m, con un radar frontal |
+| R2 | Usar los datos del radar junto con la velocidad y el giro del tranvía |
+| R3 | Entregar los objetos (posición, tamaño, confianza) en menos de 128 ms |
+| R4 | Pasar a modo degradado o declarar error ante fallos del sensor |
 
 
-## Punto de Partida
+## 2. Viabilidad: conclusiones
 
-1. ¿Qué tipo de datos devuelve un Radar? Nube de puntos 3D (cartesiana), rango y ángulo, ecos (doppler)
-    Es importante saber cómo se procesan estos datos para saber cómo atajar el problema.
+| Req. | Resultado | Por qué |
+|---|---|---|
+| R1 | **Parcial** | Un coche (10 m²) se ve a unos 300 m, pero una persona (0,2–0,25 m²) solo a unos 115–145 m con un radar tipo ARS 548. Para detectar una persona a 220 m harían falta unos +11 dB. Un objeto necesita ≥ 2,7 m² de RCS para verse a 220 m. |
+| R2 | **Con límites** | Para ver 220 m de vía en curva hace falta un radio R ≥ 126 m con ±50° de campo de visión. Estimar el corredor solo con el giro (κ = ω/v) falla al entrar en las curvas y es sensible al sesgo del giróscopo. Lo robusto sería un mapa de la vía más localización. |
+| R3 | **Viable** | Si "128 ms" es el periodo de publicación, se cumple procesando cada 128 ms todos los frames recibidos. La latencia en el peor caso, del eco al objeto confirmado con k = 3 frames, es 288 ms. Con 220 m de detección el tranvía puede frenar a tiempo hasta unos 74 km/h (aviso al conductor) o 78 km/h (frenado automático). |
+| R4 | **Viable** | Estados OK / DEGRADED / ERROR a partir del número de frames por ciclo, de la llegada de odometría y de la coherencia entre la velocidad Doppler y la odométrica. |
 
-2. Estado del arte sobre los grids dinámicos de ocupación.
-    Una matriz de ocupación es sencillo, pero manejar la incertidumbre de un sensor en un sistema en tiempo real y que sea determinista (seguridad por diseño) no lo veo tan claro. Sé que existen sistemas basados en celdas que ocupación que usan filtros de partículas para manejar la incertidumbre, pero necesito documentarme sobre el tema.
+**Veredicto:** el sistema es viable dependiendo de los objetos a detectar y del recorrido de la vía.
 
-3. Por un lado en el enunciado se pone "basándose exclusivamente en los ecos del radar" (objetivos), pero en los requisitos se indica que también existe odometría "junto con la velocidad y el giro del tranvía".
-    Aquí entiendo que deberíamos de contemplar las dos opciones: hace un sistema que funcione sólo con los datos del radar y luego ver si lo podemos mejorar con odometría.
+## 3. Diseño (un ciclo de 128 ms)
 
-4. Mi idea inicial es la de hacer una proyección BEV de los datos del radar y generar un grid top-view 2D. En los requisitos se especifica que el tamaño de las celdas tiene que ser como mínimo de 0.6x0.6x0.6 (3D). Entiendo con esto que el radar devuelve una nube de puntos 3D cartesiana y que este es el tamaño mínimo del voxel para realizar las detecciones de los objetos. Con el dato de la distancia máxima de detección podemos acortar la matriz de ocupación.
-
-5. En el apartado de implementación se especifica que la salida del sistema deberá ser una lista de objetos, por lo que deberemos de distinguir cada instancia en la matriz de ocupación.
-
-6. ¿Cómo detectamos un error en el sistema? ¿Cuál sería el modo "degradado"?
-
-
-## Plan de Acción
-
-1. Revisión del estado del arte sobre detecciones 3D / 2D / matrices de ocupación con Radar. (Martes).
-
-2. Elaboración del plan de viabilidad. Realizar pruebas simples para valorar cuál puede ser la mejor solución para este caso de uso. (Martes - Miércoles).
-
-3. Diseño simple del pipeline de detección y obtención de datos simulados / dataset de pruebas. (Miércoles).
-
-4. 
+- **Estado del arte.** Los girds dinámicos (BOF, DOGMa con partículas) estiman la velocidad de cada celda utilizando filtros de partículas (simular movimiento de objetos). Por simplicidad y determinismo se ha optado por un grid estático (sin modelos predictor-corrector).
+- **Grid fijo en el sistema de coordenadas de la odometría.** Un objeto estático se registra siempre en la misma celda. Se define una ventana (buffer circular) que sigue al tranvía.
+- **Actualización de cada celda (log-odds).** En cada ciclo todas las celdas se multiplican por `DECAY = 0,95` (olvidar detecciones pasadas) y se limitan a `L_MAX = 5`. Una detección del radar suma `HIT = 0,85`. Una celda está ocupada si `L > 2,2` (confianza 0,90), lo que exige 3 detecciones del radar. La confianza es una medida de consistencia, no una probabilidad calibrada.
+- **Trayectoria del tranvía.** Arco de curvatura κ = ω/v desde el tranvía, de ±1,75 m de ancho y 220 m de largo.
+- **Detección de objetos.** Las celdas ocupadas dentro del corredor se agrupan por su distancia a lo largo de la vía (se podría usar *connected components*).
 
 
+## 4. Implementación
+
+Escrita en **Python + NumPy**. Se ha elegido para obtener el producto mínimo viable (MVP). Permite iterar rápido y detectar errores de concepto o limitaciones antes de tener una implementación muy compleja. Un producto final iría en C++, por determinismo, por la plataforma embebida y por la certificación. 
+
+| Fichero | Qué hace |
+|---|---|
+| `src/pipeline.py` | Lectura de datos, buffers, reproducción en tiempo real, ego-motion, grid, corredor, objetos y escritura de `objects.csv` / `status.csv` |
+| `src/viz.py` | Vista en directo (grid + vista desde el tranvía) y figura de pose estimada frente a la real |
+| `validation/validate.py` | Comprueba una ejecución contra el groundtruth, requisito a requisito |
+| `tools/scenario_*.py` | Generan o convierten los datos de entrada |
+| `tools/graph_*.py` | Figuras de la presentación |
+| `bin/download_data.sh` | Descarga y regenera los datos de ejemplo (en principio no es necesario ejecutarlo, los escenarios están en el repositorio) |
+
+**Pendiente en el código** (diseñado, no implementado): el filtro estático por Doppler y el monitor de
+salud. La columna `status` sale vacía de momento.
 
 
+## 7. Limitaciones y siguientes pasos
+
+1. **Datos reales del cliente.** La detección depende del radar, del objeto y de las condiciones, así que hay que medir con su tranvía.
+2. **Mejorar la estimación de la trayectoria**: ¿Estimación con el pointlcoud del radar? ¿Fusión con otros sensores? ¿Uso de un mapa?
+3. **Completar el filtro Doppler y el monitor de salud**. ¿Se podría limitar la velocidad en el modo degradado?
+4. **Calibrar la confianza** con datos etiquetados (Platt scaling).
 
 
+## 8. Propuesta: desarrollo por hitos
 
+| Hito | Plazo | Esfuerzo | Entrega |
+|---|---|---|---|
+| H1 Viabilidad con datos reales | 6 semanas | 3 PM (precio cerrado) | Datos medidos, especificación operativa acordada, radar recomendado |
+| H2 Prototipo validado offline | 3 meses | 6,5 PM ±20 % | Algoritmo validado sobre el dataset de H1 |
+| H3 Integración en tiempo real | 2 meses | 4,5 PM ±20 % | Sistema en el hardware objetivo (HIL) |
+| H4 Validación en vía | 2 meses | 4,5 PM ±20 % | Pruebas en la línea del cliente |
+| **Total** | **8,5 meses** | **18,5 PM** | El cliente decide tras cada hito |
 
+> NOTA: Sería necesario realizar certificaciones del sistema. Esto no está contemplado en esta propuesta
 
